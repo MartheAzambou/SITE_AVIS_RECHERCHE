@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Fiches de recherche{% endblock %}
+
+{% block content %}
+<h2 style="margin-bottom:1rem;color:var(--primary)">📁 Fiches de recherche</h2>
+
+<form class="filtres" method="GET">
+  <label style="font-size:13px;font-weight:600">Statut :</label>
+  <select name="statut">
+    <option value="tous"     {% if statut_filtre=='tous' %}selected{% endif %}>Tous</option>
+    <option value="recherche"{% if statut_filtre=='recherche' %}selected{% endif %}>En recherche</option>
+    <option value="retrouve" {% if statut_filtre=='retrouve' %}selected{% endif %}>Retrouvés</option>
+  </select>
+  <label style="font-size:13px;font-weight:600">Ville :</label>
+  <input type="text" name="ville" value="{{ ville_filtre }}" placeholder="Filtrer par ville...">
+  <button type="submit">Filtrer</button>
+  <a href="{{ url_for('fiches') }}"
+     style="font-size:12px;color:var(--muted);text-decoration:none">Réinitialiser</a>
+</form>
+
+{% if personnes %}
+<div class="fiches-grid">
+  {% for p in personnes %}
+  <a href="{{ url_for('detail', id=p.id) }}" class="fiche-card">
+    {% if p.photo %}
+      <img src="{{ url_for('static', filename='uploads/' + p.photo) }}"
+           alt="{{ p.prenom }} {{ p.nom }}">
+    {% else %}
+      <div class="no-photo">👤</div>
+    {% endif %}
+    <div class="fiche-info">
+      <h4>{{ p.prenom }} {{ p.nom }}</h4>
+      <p>{{ p.ville }}{% if p.quartier %} — {{ p.quartier }}{% endif %}</p>
+      <p>{{ p.date_declaration.strftime('%d/%m/%Y') }}</p>
+      {% if p.signalements %}
+        <p style="color:var(--warning);font-size:11px">
+          👁️ {{ p.signalements|length }} signalement(s)
+        </p>
+      {% endif %}
+      <span class="badge {{ p.statut }}">
+        {% if p.statut == 'recherche' %}🔴 En recherche{% else %}✅ Retrouvé(e){% endif %}
+      </span>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div style="text-align:center;padding:3rem;color:var(--muted)">
+  <p style="font-size:2rem">📭</p>
+  <p>Aucune fiche trouvée.</p>
+</div>
+{% endif %}
+{% endblock %}

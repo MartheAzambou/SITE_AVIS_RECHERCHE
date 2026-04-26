@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Déclarer une disparition{% endblock %}
+
+{% block content %}
+<div class="form-container">
+  <h2>📋 Déclarer une personne disparue</h2>
+  <p class="subtitle">Les champs marqués <span class="required">*</span> sont obligatoires.</p>
+
+  <form method="POST" enctype="multipart/form-data">
+
+    <div class="section-title">Informations sur la personne</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Nom <span class="required">*</span></label>
+        <input type="text" name="nom" required placeholder="Ex: Nguema">
+      </div>
+      <div class="form-group">
+        <label>Prénom <span class="required">*</span></label>
+        <input type="text" name="prenom" required placeholder="Ex: Jean">
+      </div>
+      <div class="form-group">
+        <label>Sexe <span class="required">*</span></label>
+        <select name="sexe" required>
+          <option value="">-- Choisir --</option>
+          <option>Homme</option><option>Femme</option><option>Autre</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Âge approximatif</label>
+        <input type="number" name="age" min="0" max="120" placeholder="Ex: 25">
+      </div>
+      <div class="form-group">
+        <label>Taille</label>
+        <input type="text" name="taille" placeholder="Ex: 1m70">
+      </div>
+      <div class="form-group">
+        <label>Date de disparition</label>
+        <input type="date" name="date_disparition">
+      </div>
+      <div class="form-group full">
+        <label>Habillement au moment de la disparition</label>
+        <textarea name="habillement"
+          placeholder="Ex: Chemise bleue, pantalon noir, chaussures blanches..."></textarea>
+      </div>
+      <div class="form-group full">
+        <label>Description physique</label>
+        <textarea name="description"
+          placeholder="Ex: Cicatrice sur le bras gauche, teint clair..."></textarea>
+      </div>
+    </div>
+
+    <div class="section-title">Lieu de disparition</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Ville <span class="required">*</span></label>
+        <input type="text" name="ville" required placeholder="Ex: Yaoundé">
+      </div>
+      <div class="form-group">
+        <label>Quartier</label>
+        <input type="text" name="quartier" placeholder="Ex: Bastos">
+      </div>
+    </div>
+
+    <div class="section-title">Photo de la personne</div>
+    <div class="form-grid">
+      <div class="form-group full">
+        <label>Photo (JPG, PNG — max 5 Mo)</label>
+        <input type="file" name="photo" accept="image/*">
+      </div>
+    </div>
+
+    <div class="section-title">Personne à contacter si retrouvée</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Nom du contact</label>
+        <input type="text" name="contact_nom" placeholder="Ex: Marie Biya">
+      </div>
+      <div class="form-group">
+        <label>Téléphone</label>
+        <input type="tel" name="contact_telephone" placeholder="Ex: +237 6XX XXX XXX">
+      </div>
+      <div class="form-group full">
+        <label>Email</label>
+        <input type="email" name="contact_email" placeholder="Ex: contact@email.com">
+      </div>
+    </div>
+
+    <button type="submit" class="btn-submit">✅ Soumettre la déclaration</button>
+  </form>
+</div>
+{% endblock %}

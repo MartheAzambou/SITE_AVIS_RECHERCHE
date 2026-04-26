@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+{% block title %}{{ personne.prenom }} {{ personne.nom }}{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:1rem">
+  <a href="{{ url_for('fiches') }}"
+     style="color:var(--primary);text-decoration:none">← Retour aux fiches</a>
+</div>
+
+<!-- Fiche principale -->
+<div class="detail-layout">
+  <div class="detail-photo">
+    {% if personne.photo %}
+      <img src="{{ url_for('static', filename='uploads/' + personne.photo) }}" alt="Photo">
+    {% else %}
+      <div class="no-photo">👤</div>
+    {% endif %}
+    <div style="text-align:center;margin-top:1rem">
+      <span class="badge {{ personne.statut }}" style="font-size:13px;padding:5px 16px">
+        {% if personne.statut == 'recherche' %}🔴 En recherche{% else %}✅ Retrouvé(e){% endif %}
+      </span>
+    </div>
+  </div>
+
+  <div>
+    <div class="detail-card">
+      <h3>Identité</h3>
+      <div class="detail-row">
+        <span>Nom complet</span><span>{{ personne.prenom }} {{ personne.nom }}</span>
+      </div>
+      <div class="detail-row"><span>Sexe</span><span>{{ personne.sexe }}</span></div>
+      {% if personne.age %}
+      <div class="detail-row"><span>Âge</span><span>{{ personne.age }} ans</span></div>
+      {% endif %}
+      {% if personne.taille %}
+      <div class="detail-row"><span>Taille</span><span>{{ personne.taille }}</span></div>
+      {% endif %}
+    </div>
+
+    <div class="detail-card">
+      <h3>Lieu de disparition</h3>
+      <div class="detail-row"><span>Ville</span><span>{{ personne.ville }}</span></div>
+      {% if personne.quartier %}
+      <div class="detail-row"><span>Quartier</span><span>{{ personne.quartier }}</span></div>
+      {% endif %}
+      {% if personne.date_disparition %}
+      <div class="detail-row"><span>Date</span><span>{{ personne.date_disparition }}</span></div>
+      {% endif %}
+    </div>
+
+    {% if personne.habillement %}
+    <div class="detail-card">
+      <h3>Habillement</h3>
+      <p style="font-size:13px">{{ personne.habillement }}</p>
+    </div>
+    {% endif %}
+
+    {% if personne.description %}
+    <div class="detail-card">
+      <h3>Description physique</h3>
+      <p style="font-size:13px">{{ personne.description }}</p>
+    </div>
+    {% endif %}
+
+    <div class="detail-card" style="border-left:4px solid var(--secondary)">
+      <h3>Personne à contacter</h3>
+      {% if personne.contact_nom %}
+      <div class="detail-row"><span>Nom</span><span>{{ personne.contact_nom }}</span></div>
+      {% endif %}
+      {% if personne.contact_telephone %}
+      <div class="detail-row">
+        <span>Téléphone</span>
+        <span><a href="tel:{{ personne.contact_telephone }}">
+          {{ personne.contact_telephone }}</a></span>
+      </div>
+      {% endif %}
+      {% if personne.contact_email %}
+      <div class="detail-row">
+        <span>Email</span>
+        <span><a href="mailto:{{ personne.contact_email }}">
+          {{ personne.contact_email }}</a></span>
+      </div>
+      {% endif %}
+    </div>
+
+    <p style="font-size:11px;color:var(--muted)">
+      Déclaré le {{ personne.date_declaration.strftime('%d/%m/%Y à %H:%M') }}
+    </p>
+  </div>
+</div>
+
+<!-- ── SECTION SIGNALEMENTS ── -->
+<div class="signalement-section">
+
+  <!-- Formulaire de signalement -->
+  {% if personne.statut == 'recherche' %}
+<div class="signalement-form">
+  <h3>💬 Vous avez aperçu cette personne ?</h3>
+  <p style="font-size:13px;color:var(--muted);margin-bottom:1rem">
+    Laissez un commentaire pour aider la famille à retrouver cette personne.
+  </p>
+  <form method="POST" action="{{ url_for('signaler', id=personne.id) }}">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Ville où vous l'avez aperçu(e) <span class="required">*</span></label>
+        <input type="text" name="ville_vu" required placeholder="Ex: Douala">
+      </div>
+      <div class="form-group">
+        <label>Quartier</label>
+        <input type="text" name="quartier_vu" placeholder="Ex: Akwa">
+      </div>
+      <div class="form-group">
+        <label>Date de l'aperçu</label>
+        <input type="date" name="date_vu">
+      </div>
+      <div class="form-group">
+        <label>Votre nom</label>
+        <input type="text" name="temoin_nom" placeholder="Ex: Paul Ateba">
+      </div>
+      <div class="form-group">
+        <label>Votre téléphone</label>
+        <input type="tel" name="temoin_telephone" placeholder="Ex: +237 6XX XXX XXX">
+      </div>
+      <div class="form-group full">
+        <label>Décrivez ce que vous avez vu <span class="required">*</span></label>
+        <textarea name="description_vu" required
+          placeholder="Ex: Je l'ai aperçu hier au marché central, il portait une veste rouge et semblait chercher quelque chose..."></textarea>
+      </div>
+    </div>
+    <button type="submit" class="btn-submit" style="margin-top:1rem">
+      📢 Publier mon commentaire
+    </button>
+  </form>
+</div>
+{% endif %}
+
+<!-- Affichage des commentaires -->
+<h2>💬 Commentaires
+  <span style="font-size:14px;font-weight:400;color:var(--muted)">({{ signalements|length }})</span>
+</h2>
+
+{% if signalements %}
+<div class="signalement-liste">
+  {% for s in signalements %}
+  <div class="signalement-card">
+    <div class="sig-header">
+      <div>
+        <span class="sig-lieu">
+          📍 {{ s.ville_vu }}{% if s.quartier_vu %} — {{ s.quartier_vu }}{% endif %}
+        </span>
+        {% if s.temoin_nom or s.temoin_telephone %}
+        <span class="sig-temoin">
+          👤 {% if s.temoin_nom %}{{ s.temoin_nom }}{% endif %}
+          {% if s.temoin_telephone %} · {{ s.temoin_telephone }}{% endif %}
+        </span>
+        {% endif %}
+      </div>
+      <span class="sig-date">
+        {% if s.date_vu %}Aperçu le {{ s.date_vu }} · {% endif %}
+        Publié le {{ s.date_signalement.strftime('%d/%m/%Y à %H:%M') }}
+      </span>
+    </div>
+    {% if s.description_vu %}
+    <p class="sig-desc">{{ s.description_vu }}</p>
+    {% endif %}
+    {% if session.get('admin') %}
+    <form method="POST"
+          action="{{ url_for('supprimer_signalement', id=s.id) }}"
+          style="margin-top:8px"
+          onsubmit="return confirm('Supprimer ce commentaire ?')">
+      <button type="submit" class="btn-sm btn-danger">🗑️ Supprimer</button>
+    </form>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="no-signalement">
+  <p>Aucun commentaire pour le moment.</p>
+  <p style="margin-top:5px">Si vous avez aperçu cette personne, utilisez le formulaire ci-dessus.</p>
+</div>
+{% endif %}
+
+  <!-- Liste des signalements -->
+  <h2>📋 Signalements reçus
+    <span style="font-size:14px;font-weight:400;color:var(--muted)">
+      ({{ signalements|length }})
+    </span>
+  </h2>
+
+  {% if signalements %}
+  <div class="signalement-liste">
+    {% for s in signalements %}
+    <div class="signalement-card">
+      <div class="sig-header">
+        <span class="sig-lieu">
+          📍 {{ s.ville_vu }}{% if s.quartier_vu %} — {{ s.quartier_vu }}{% endif %}
+        </span>
+        <span class="sig-date">
+          {% if s.date_vu %}Aperçu le {{ s.date_vu }} · {% endif %}
+          Signalé le {{ s.date_signalement.strftime('%d/%m/%Y') }}
+        </span>
+      </div>
+      {% if s.description_vu %}
+      <p class="sig-desc">{{ s.description_vu }}</p>
+      {% endif %}
+      {% if s.temoin_nom or s.temoin_telephone %}
+      <span class="sig-temoin">
+        👤 Témoin :
+        {% if s.temoin_nom %}{{ s.temoin_nom }}{% endif %}
+        {% if s.temoin_telephone %} — {{ s.temoin_telephone }}{% endif %}
+      </span>
+      {% endif %}
+      {% if session.get('admin') %}
+      <form method="POST"
+            action="{{ url_for('supprimer_signalement', id=s.id) }}"
+            style="margin-top:8px"
+            onsubmit="return confirm('Supprimer ce signalement ?')">
+        <button type="submit" class="btn-sm btn-danger">🗑️ Supprimer</button>
+      </form>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="no-signalement">
+    <p>Aucun signalement pour le moment.</p>
+    <p style="margin-top:5px">Si vous avez aperçu cette personne, utilisez le formulaire ci-dessus.</p>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

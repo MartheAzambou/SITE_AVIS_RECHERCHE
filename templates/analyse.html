@@ -1,0 +1,300 @@
+{% extends "base.html" %}
+{% block title %}Analyse des zones — Avis de Recherche{% endblock %}
+
+{% block content %}
+
+<!-- En-tête -->
+<div style="margin-bottom:2rem">
+  <h1 style="font-size:1.5rem;color:var(--primary);margin-bottom:0.4rem">
+    Analyse des zones à risque
+  </h1>
+  <p style="color:var(--muted);font-size:14px">
+    Identifiez les zones où les disparitions sont les plus fréquentes
+    pour mieux sensibiliser les populations.
+  </p>
+</div>
+
+<!-- Résumé chiffré -->
+<div class="stats-grid" style="margin-bottom:2rem">
+  <div class="stat-card orange">
+    <div class="stat-num">{{ total }}</div>
+    <div class="stat-label">Total déclarations</div>
+  </div>
+  <div class="stat-card red">
+    <div class="stat-num">{{ en_recherche }}</div>
+    <div class="stat-label">Toujours en recherche</div>
+  </div>
+  <div class="stat-card green">
+    <div class="stat-num">{{ retrouves }}</div>
+    <div class="stat-label">Personnes retrouvées</div>
+  </div>
+</div>
+
+<!-- GRAPHIQUES -->
+<div class="charts-grid" style="margin-bottom:2rem">
+
+  <div class="chart-card">
+    <h3>Disparitions par ville</h3>
+    <canvas id="chartVille" height="260"></canvas>
+  </div>
+
+  <div class="chart-card">
+    <h3>Disparitions par quartier</h3>
+    <canvas id="chartQuartier" height="260"></canvas>
+  </div>
+
+  <div class="chart-card" style="grid-column: 1 / -1">
+    <h3>Villes où les personnes recherchées ont été aperçues</h3>
+    <canvas id="chartSigVilles" height="160"></canvas>
+  </div>
+
+</div>
+
+<!-- ZONES LES PLUS TOUCHÉES -->
+<div style="margin-bottom:2rem">
+  <h2 style="font-size:1.1rem;color:var(--primary);margin-bottom:1rem">
+    Zones les plus touchées
+  </h2>
+  <div class="charts-grid">
+
+    <!-- Top villes -->
+    <div class="chart-card">
+      <h3>Top villes — disparitions déclarées</h3>
+      {% if villes %}
+      <table style="width:100%;border-collapse:collapse;font-size:13px">
+        <thead>
+          <tr style="background:var(--light-bg)">
+            <th style="padding:8px;text-align:left;border-bottom:2px solid var(--border)">Rang</th>
+            <th style="padding:8px;text-align:left;border-bottom:2px solid var(--border)">Ville</th>
+            <th style="padding:8px;text-align:center;border-bottom:2px solid var(--border)">Cas</th>
+            <th style="padding:8px;text-align:left;border-bottom:2px solid var(--border)">Niveau</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for ville, count in villes[:10] %}
+          <tr>
+            <td style="padding:8px;border-bottom:1px solid var(--border);font-weight:600;color:var(--muted)">
+              #{{ loop.index }}
+            </td>
+            <td style="padding:8px;border-bottom:1px solid var(--border);font-weight:500">
+              {{ ville }}
+            </td>
+            <td style="padding:8px;border-bottom:1px solid var(--border);text-align:center;font-weight:700;color:var(--danger)">
+              {{ count }}
+            </td>
+            <td style="padding:8px;border-bottom:1px solid var(--border)">
+              {% if loop.index == 1 %}
+                <span style="background:#ffebee;color:#c0392b;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:600">
+                  Très élevé
+                </span>
+              {% elif loop.index <= 3 %}
+                <span style="background:#fff3e0;color:#e87c2e;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:600">
+                  Élevé
+                </span>
+              {% else %}
+                <span style="background:#fff8e1;color:#f39c12;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:600">
+                  Modéré
+                </span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p style="color:var(--muted);font-size:13px;text-align:center;padding:1rem">
+        Aucune donnée disponible.
+      </p>
+      {% endif %}
+    </div>
+
+    <!-- Top quartiers -->
+    <div class="chart-card">
+      <h3>Top quartiers — disparitions déclarées</h3>
+      {% if quartiers %}
+      <table style="width:100%;border-collapse:collapse;font-size:13px">
+        <thead>
+          <tr style="background:var(--light-bg)">
+            <th style="padding:8px;text-align:left;border-bottom:2px solid var(--border)">Rang</th>
+            <th style="padding:8px;text-align:left;border-bottom:2px solid var(--border)">Quartier</th>
+            <th style="padding:8px;text-align:center;border-bottom:2px solid var(--border)">Cas</th>
+            <th style="padding:8px;text-align:left;border-bottom:2px solid var(--border)">Niveau</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for quartier, count in quartiers[:10] %}
+          <tr>
+            <td style="padding:8px;border-bottom:1px solid var(--border);font-weight:600;color:var(--muted)">
+              #{{ loop.index }}
+            </td>
+            <td style="padding:8px;border-bottom:1px solid var(--border);font-weight:500">
+              {{ quartier }}
+            </td>
+            <td style="padding:8px;border-bottom:1px solid var(--border);text-align:center;font-weight:700;color:var(--danger)">
+              {{ count }}
+            </td>
+            <td style="padding:8px;border-bottom:1px solid var(--border)">
+              {% if loop.index == 1 %}
+                <span style="background:#ffebee;color:#c0392b;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:600">
+                  Très élevé
+                </span>
+              {% elif loop.index <= 3 %}
+                <span style="background:#fff3e0;color:#e87c2e;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:600">
+                  Élevé
+                </span>
+              {% else %}
+                <span style="background:#fff8e1;color:#f39c12;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:600">
+                  Modéré
+                </span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p style="color:var(--muted);font-size:13px;text-align:center;padding:1rem">
+        Aucune donnée disponible.
+      </p>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+
+<!-- SENSIBILISATION -->
+<div style="margin-bottom:2rem">
+  <h2 style="font-size:1.1rem;color:var(--primary);margin-bottom:1rem">
+    Conseils de sensibilisation par zone
+  </h2>
+
+  {% if villes %}
+  {% for ville, count in villes[:5] %}
+  <div style="background:var(--card-bg);border-radius:12px;padding:1.5rem;
+              margin-bottom:1rem;box-shadow:0 2px 8px rgba(0,0,0,0.06);
+              border-left:4px solid
+              {% if loop.index == 1 %}var(--danger)
+              {% elif loop.index <= 3 %}var(--secondary)
+              {% else %}var(--warning){% endif %}">
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem">
+      <h3 style="font-size:1rem;color:var(--primary)">
+        {{ ville }}
+        <span style="font-size:13px;font-weight:400;color:var(--muted)">
+          — {{ count }} disparition(s) déclarée(s)
+        </span>
+      </h3>
+      {% if loop.index == 1 %}
+      <span style="background:#ffebee;color:#c0392b;padding:3px 12px;border-radius:20px;font-size:12px;font-weight:600">
+        Zone très à risque
+      </span>
+      {% elif loop.index <= 3 %}
+      <span style="background:#fff3e0;color:#e87c2e;padding:3px 12px;border-radius:20px;font-size:12px;font-weight:600">
+        Zone à risque élevé
+      </span>
+      {% else %}
+      <span style="background:#fff8e1;color:#f39c12;padding:3px 12px;border-radius:20px;font-size:12px;font-weight:600">
+        Zone à surveiller
+      </span>
+      {% endif %}
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem">
+      <div style="background:var(--light-bg);border-radius:8px;padding:1rem">
+        <p style="font-size:12px;font-weight:600;color:var(--primary);margin-bottom:0.5rem">
+          Pour les familles
+        </p>
+        <ul style="font-size:13px;color:var(--text);padding-left:1.2rem;line-height:1.8">
+          <li>Gardez une photo récente de vos proches</li>
+          <li>Notez les contacts d'urgence accessibles</li>
+          <li>Informez vos enfants des dangers de la rue</li>
+          <li>Signalez toute disparition rapidement</li>
+        </ul>
+      </div>
+      <div style="background:var(--light-bg);border-radius:8px;padding:1rem">
+        <p style="font-size:12px;font-weight:600;color:var(--primary);margin-bottom:0.5rem">
+          Pour la communauté
+        </p>
+        <ul style="font-size:13px;color:var(--text);padding-left:1.2rem;line-height:1.8">
+          <li>Restez vigilants dans les lieux publics</li>
+          <li>Signalez toute personne suspecte</li>
+          <li>Aidez à diffuser les avis de recherche</li>
+          <li>Collaborez avec les autorités locales</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+  {% endfor %}
+
+  {% else %}
+  <div style="background:var(--card-bg);border-radius:12px;padding:2rem;
+              text-align:center;color:var(--muted);
+              box-shadow:0 2px 8px rgba(0,0,0,0.06)">
+    <p style="font-size:1.5rem;margin-bottom:0.5rem">📊</p>
+    <p>Aucune donnée disponible pour le moment.</p>
+    <p style="font-size:13px;margin-top:0.4rem">
+      Les conseils de sensibilisation s'afficheront automatiquement
+      dès que des déclarations seront enregistrées.
+    </p>
+  </div>
+  {% endif %}
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+const COLORS = ['#e87c2e','#1a3a5c','#c0392b','#27ae60','#8e44ad','#2980b9','#f39c12','#16a085'];
+
+new Chart(document.getElementById('chartVille'), {
+  type: 'bar',
+  data: {
+    labels: {{ villes | map(attribute=0) | list | tojson }},
+    datasets: [{
+      label: 'Disparitions',
+      data: {{ villes | map(attribute=1) | list | tojson }},
+      backgroundColor: COLORS,
+      borderRadius: 6,
+    }]
+  },
+  options: {
+    plugins: { legend: { display: false } },
+    scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+  }
+});
+
+new Chart(document.getElementById('chartQuartier'), {
+  type: 'doughnut',
+  data: {
+    labels: {{ quartiers | map(attribute=0) | list | tojson }},
+    datasets: [{
+      data: {{ quartiers | map(attribute=1) | list | tojson }},
+      backgroundColor: COLORS,
+      borderWidth: 2,
+    }]
+  },
+  options: {
+    plugins: { legend: { position: 'right', labels: { font: { size: 11 } } } }
+  }
+});
+
+new Chart(document.getElementById('chartSigVilles'), {
+  type: 'bar',
+  data: {
+    labels: {{ sig_villes | map(attribute=0) | list | tojson }},
+    datasets: [{
+      label: 'Signalements',
+      data: {{ sig_villes | map(attribute=1) | list | tojson }},
+      backgroundColor: '#f39c12',
+      borderRadius: 6,
+    }]
+  },
+  options: {
+    plugins: { legend: { display: false } },
+    scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Administration{% endblock %}
+
+{% block content %}
+{% if not connecte %}
+<div class="admin-login">
+  <h2>🔐 Espace Admin</h2>
+  <form method="POST">
+    <div class="form-group" style="text-align:left;margin-bottom:1rem">
+      <label>Mot de passe</label>
+      <input type="password" name="password" required
+             placeholder="Entrez le mot de passe" style="width:100%">
+    </div>
+    <button type="submit" class="btn-submit">Se connecter</button>
+  </form>
+</div>
+
+{% else %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem">
+  <h2 style="color:var(--primary)">🛠️ Tableau de bord Admin</h2>
+  <a href="{{ url_for('deconnexion') }}"
+     style="color:var(--danger);text-decoration:none;font-size:13px">Se déconnecter</a>
+</div>
+
+<div class="admin-table-wrap">
+<table class="admin-table">
+  <thead>
+    <tr>
+      <th>Photo</th>
+      <th>Nom complet</th>
+      <th>Ville / Quartier</th>
+      <th>Déclaré le</th>
+      <th>Signalements</th>
+      <th>Statut</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for p in personnes %}
+    <tr>
+      <td>
+        {% if p.photo %}
+          <img src="{{ url_for('static', filename='uploads/' + p.photo) }}"
+               style="width:45px;height:45px;object-fit:cover;border-radius:6px">
+        {% else %}👤{% endif %}
+      </td>
+      <td>
+        <a href="{{ url_for('detail', id=p.id) }}"
+           style="color:var(--primary);font-weight:600">
+          {{ p.prenom }} {{ p.nom }}
+        </a>
+      </td>
+      <td>{{ p.ville }}{% if p.quartier %} / {{ p.quartier }}{% endif %}</td>
+      <td>{{ p.date_declaration.strftime('%d/%m/%Y') }}</td>
+      <td>
+        <span style="font-weight:600;color:var(--warning)">
+          {{ p.signalements|length }}
+        </span>
+      </td>
+      <td>
+        <span class="badge {{ p.statut }}">
+          {% if p.statut == 'recherche' %}🔴 Recherche{% else %}✅ Retrouvé{% endif %}
+        </span>
+      </td>
+      <td style="display:flex;gap:6px;flex-wrap:wrap">
+        <form method="POST" action="{{ url_for('changer_statut', id=p.id) }}">
+          <button class="btn-sm
+            {% if p.statut == 'recherche' %}btn-green{% else %}btn-orange{% endif %}">
+            {% if p.statut == 'recherche' %}✅ Retrouvé{% else %}🔴 En recherche{% endif %}
+          </button>
+        </form>
+        <form method="POST" action="{{ url_for('supprimer', id=p.id) }}"
+              onsubmit="return confirm('Supprimer cette déclaration et tous ses signalements ?')">
+          <button class="btn-sm btn-danger">🗑️ Supprimer</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}

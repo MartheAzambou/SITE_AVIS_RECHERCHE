@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Accueil — Avis de Recherche{% endblock %}
+
+{% block content %}
+<div class="hero">
+  <h1>Plateforme d'Avis de Recherche</h1>
+  <p>Signalez une personne disparue ou aidez à retrouver un proche.
+     Ensemble, nous pouvons faire la différence.</p>
+  <a href="{{ url_for('declarer') }}" class="btn-hero">+ Faire une déclaration</a>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card orange">
+    <div class="stat-num">{{ total }}</div>
+    <div class="stat-label">Total déclarations</div>
+  </div>
+  <div class="stat-card red">
+    <div class="stat-num">{{ en_recherche }}</div>
+    <div class="stat-label">Personnes en recherche</div>
+  </div>
+  <div class="stat-card green">
+    <div class="stat-num">{{ retrouves }}</div>
+    <div class="stat-label">Personnes retrouvées</div>
+  </div>
+</div>
+
+<div class="charts-grid">
+  <div class="chart-card">
+    <h3>📊 Disparitions déclarées par Ville</h3>
+    <canvas id="chartVille" height="260"></canvas>
+  </div>
+  <div class="chart-card">
+    <h3>📍 Disparitions par Quartier (Top 8)</h3>
+    <canvas id="chartQuartier" height="260"></canvas>
+  </div>
+  <div class="chart-card chart-full">
+    <h3>👁️ Zones où des personnes recherchées ont été aperçues</h3>
+    <canvas id="chartSignalements" height="160"></canvas>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const COLORS = ['#e87c2e','#1a3a5c','#c0392b','#27ae60',
+                '#8e44ad','#2980b9','#f39c12','#16a085'];
+
+// --- Graphique 1 : Villes ---
+const villesLabels = {{ villes | map(attribute=0) | list | tojson }};
+const villesData   = {{ villes | map(attribute=1) | list | tojson }};
+
+new Chart(document.getElementById('chartVille'), {
+  type: 'bar',
+  data: {
+    labels: villesLabels.length ? villesLabels : ['Aucune donnée'],
+    datasets: [{
+      label: 'Disparitions',
+      data: villesData.length ? villesData : [0],
+      backgroundColor: COLORS,
+      borderRadius: 6,
+    }]
+  },
+  options: {
+    plugins: { legend: { display: false } },
+    scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+  }
+});
+
+// --- Graphique 2 : Quartiers ---
+const quartiersLabels = {{ quartiers | map(attribute=0) | list | tojson }};
+const quartiersData   = {{ quartiers | map(attribute=1) | list | tojson }};
+
+new Chart(document.getElementById('chartQuartier'), {
+  type: 'doughnut',
+  data: {
+    labels: quartiersLabels.length ? quartiersLabels.slice(0,8) : ['Aucune donnée'],
+    datasets: [{
+      data: quartiersData.length ? quartiersData.slice(0,8) : [1],
+      backgroundColor: COLORS,
+      borderWidth: 2,
+    }]
+  },
+  options: {
+    plugins: {
+      legend: { position: 'right', labels: { font: { size: 11 } } }
+    }
+  }
+});
+
+// --- Graphique 3 : Signalements par ville ---
+const sigLabels = {{ signalements_villes | map(attribute=0) | list | tojson }};
+const sigData   = {{ signalements_villes | map(attribute=1) | list | tojson }};
+
+new Chart(document.getElementById('chartSignalements'), {
+  type: 'bar',
+  data: {
+    labels: sigLabels.length ? sigLabels : ['Aucun signalement'],
+    datasets: [{
+      label: 'Signalements de témoins',
+      data: sigData.length ? sigData : [0],
+      backgroundColor: '#f39c12',
+      borderRadius: 6,
+    }]
+  },
+  options: {
+    plugins: { legend: { display: false } },
+    scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+  }
+});
+</script>
+{% endblock %}
